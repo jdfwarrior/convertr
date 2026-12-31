@@ -1,0 +1,21 @@
+class Convertr < Formula
+  desc "Convert video to streaming-ready MP4 with HandBrake"
+  homepage "https://github.com/jdfwarrior/convertr"
+  url "https://github.com/jdfwarrior/convertr/releases/download/v@VERSION@/convertr-@VERSION@-darwin-arm64.tar.gz"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  depends_on arch: :arm64
+  depends_on macos: :sequoia
+  depends_on "ffmpeg"
+  depends_on "handbrake"
+
+  def install
+    bin.install "convertr"
+  end
+
+  test do
+    assert_equal version.to_s, shell_output("#{bin}/convertr --version").strip
+    assert_match "Apple 1080p60 Surround", shell_output("#{bin}/convertr --help 2>&1")
+  end
+end

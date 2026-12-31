@@ -1,0 +1,43 @@
+name: Apple Silicon build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Check and build macOS arm64
+    if: ${{ !github.event.deleted }}
+    runs-on: macos-15
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: test "$(uname -m)" = arm64
+      - run: brew install handbrake ffmpeg
+      - run: make check
+      - name: Build, smoke test and package
+        if: github.event_name != 'pull_request'
+        run: |
+          version="dev-${GITHUB_SHA:0:12}"
+          make smoke VERSION="$version"
+          cd dist
+          test "$(./convertr --version)" = "$version"
+          COPYFILE_DISABLE=1 tar -cf - convertr | gzip -1 > convertr-darwin-arm64.tar.gz
+          shasum -a 256 convertr-darwin-arm64.tar.gz > SHA256SUMS
+      - name: Upload Apple Silicon build
+        uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: convertr-darwin-arm64
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            dist/convertr-darwin-arm64.tar.gz
+            dist/SHA256SUMS
