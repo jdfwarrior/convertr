@@ -19,13 +19,14 @@ jobs:
           go-version-file: go.mod
           cache: false
       - run: test "$(uname -m)" = arm64
-      - run: brew install handbrake ffmpeg
+      - run: brew install ffmpeg
       - run: make check
-      - name: Build, smoke test and package
+      - name: Exercise FFmpeg conversions
+        run: make smoke VERSION="dev-${GITHUB_SHA:0:12}"
+      - name: Package tested binary
         if: github.event_name != 'pull_request'
         run: |
           version="dev-${GITHUB_SHA:0:12}"
-          make smoke VERSION="$version"
           cd dist
           test "$(./convertr --version)" = "$version"
           COPYFILE_DISABLE=1 tar -cf - convertr | gzip -1 > convertr-darwin-arm64.tar.gz

@@ -17,7 +17,7 @@ gh auth status --hostname github.com
 # A configured remote can outlive a failed attempt to create the repository.
 if ! gh repo view "$repo" --json name >/dev/null 2>&1; then
     gh repo create "$repo" --public \
-        --description "Convert videos to streaming-ready MP4 files with HandBrake on Apple Silicon."
+        --description "Convert videos to streaming-ready MP4 files with FFmpeg on Apple Silicon."
 fi
 git push --set-upstream origin main
 gh repo view "$repo" --json url --jq .url

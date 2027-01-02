@@ -14,6 +14,7 @@ check: test
 	@for script in scripts/*.sh; do bash -n "$$script" || exit 1; done
 
 smoke: build
+	@command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { echo "Install FFmpeg with ffprobe to run smoke tests." >&2; exit 1; }
 	./scripts/smoke.sh
 
 package:
